@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { calculateForecast } from "./calculator.js";
+import { calculateForecast, getChartTicks } from "./calculator.js";
 
 test("calculates the reference funnel counts", () => {
   assert.deepEqual(
@@ -51,4 +51,22 @@ test("rejects zero or invalid inputs", () => {
   ]) {
     assert.throws(() => calculateForecast({ ...inputs, [key]: value }), RangeError);
   }
+});
+
+test("scales chart ticks to the current forecast size", () => {
+  assert.deepEqual(getChartTicks(125), [0, 25, 50, 75, 100, 125]);
+  assert.deepEqual(getChartTicks(3), [0, 1, 2, 3]);
+  assert.throws(() => getChartTicks(0), RangeError);
+});
+
+test("rejects forecasts too large to represent safely", () => {
+  assert.throws(
+    () => calculateForecast({
+      revenueGoal: Number.MAX_VALUE,
+      averageOrderValue: 1,
+      leadResponseRate: 40,
+      prospectResponseRate: 20,
+    }),
+    RangeError,
+  );
 });
