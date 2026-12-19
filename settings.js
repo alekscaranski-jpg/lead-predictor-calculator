@@ -1,4 +1,4 @@
-const languages = new Set(["en", "es"]);
+const languages = new Set(["en", "es", "bg"]);
 const currencies = new Set(["USD", "EUR", "GBP", "CAD"]);
 
 function isValidDate(value) {
