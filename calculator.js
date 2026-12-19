@@ -11,7 +11,22 @@ function requireResponseRate(value, label) {
 }
 
 function roundUpPeople(value) {
+  if (!Number.isFinite(value) || value > Number.MAX_SAFE_INTEGER) {
+    throw new RangeError("The forecast exceeds the supported number of people.");
+  }
+
   return Math.ceil(value);
+}
+
+export function getChartTicks(maximum) {
+  if (!Number.isSafeInteger(maximum) || maximum < 1) {
+    throw new RangeError("The chart maximum must be a positive safe integer.");
+  }
+
+  const intervals = Math.min(5, maximum);
+  return Array.from({ length: intervals + 1 }, (_, index) =>
+    Math.round((maximum * index) / intervals),
+  );
 }
 
 export function calculateForecast({

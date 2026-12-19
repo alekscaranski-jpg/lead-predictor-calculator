@@ -1,4 +1,4 @@
-import { calculateForecast } from "./calculator.js";
+import { calculateForecast, getChartTicks } from "./calculator.js";
 
 const translations = {
   en: {
@@ -180,6 +180,18 @@ function updateRangeTrack(input) {
   input.style.setProperty("--range-progress", `${progress}%`);
 }
 
+function updateChartAxis(maximum) {
+  const ticks = getChartTicks(maximum);
+  document.querySelectorAll(".chart-axis, .chart-grid").forEach((axis) => {
+    axis.replaceChildren(...ticks.map((value) => {
+      const tick = document.createElement("span");
+      tick.textContent = formatPeople(value);
+      return tick;
+    }));
+    axis.style.gridTemplateColumns = `repeat(${ticks.length}, minmax(0, 1fr))`;
+  });
+}
+
 function updateForecast() {
   const inputs = [revenueInput, averageOrderInput, leadRateInput, prospectRateInput];
   inputs.forEach((input) => input.removeAttribute("aria-invalid"));
@@ -219,6 +231,7 @@ function updateForecast() {
     stage.progress.style.setProperty("--progress", `${percent}%`);
   });
 
+  updateChartAxis(forecast.prospects);
   document.querySelector(".chart").setAttribute(
     "aria-label",
     `${formatPeople(forecast.prospects)} ${translations[languageInput.value].prospects}, ${formatPeople(forecast.leads)} ${translations[languageInput.value].leads}, ${formatPeople(forecast.customers)} ${translations[languageInput.value].customers}`,
