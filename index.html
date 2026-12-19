@@ -30,7 +30,7 @@
             <span class="field-label" data-i18n="language">Language</span>
             <span class="select-wrap">
               <span class="field-icon" aria-hidden="true">🌐</span>
-              <select id="language" name="language" aria-label="Language">
+              <select id="language" name="language">
                 <option value="en">🇺🇸 English</option>
                 <option value="es">🇪🇸 Español</option>
               </select>
@@ -41,11 +41,11 @@
             <span class="field-label" data-i18n="currency">Currency</span>
             <span class="select-wrap">
               <span class="field-icon currency-icon" aria-hidden="true">$</span>
-              <select id="currency" name="currency" aria-label="Currency">
-                <option value="USD">US Dollar</option>
-                <option value="EUR">Euro</option>
-                <option value="GBP">British Pound</option>
-                <option value="CAD">Canadian Dollar</option>
+              <select id="currency" name="currency">
+                <option value="USD" data-i18n="usd">US Dollar</option>
+                <option value="EUR" data-i18n="eur">Euro</option>
+                <option value="GBP" data-i18n="gbp">British Pound</option>
+                <option value="CAD" data-i18n="cad">Canadian Dollar</option>
               </select>
             </span>
           </label>
@@ -53,14 +53,14 @@
           <label class="field">
             <span class="field-label" data-i18n="campaignStart">Campaign Start</span>
             <span class="input-wrap">
-              <input id="campaign-start" name="campaignStart" type="date" value="2026-05-08">
+              <input id="campaign-start" name="campaignStart" type="date" value="2026-05-08" required>
             </span>
           </label>
 
           <label class="field">
             <span class="field-label" data-i18n="campaignEnd">Campaign End</span>
             <span class="input-wrap">
-              <input id="campaign-end" name="campaignEnd" type="date" value="2026-11-04">
+              <input id="campaign-end" name="campaignEnd" type="date" value="2026-11-04" required>
             </span>
           </label>
 
@@ -90,7 +90,7 @@
                 <p class="eyebrow" data-i18n="forecastOverview">FORECAST OVERVIEW</p>
                 <h1 id="funnel-title" data-i18n="funnelBreakdown">Funnel breakdown</h1>
               </div>
-              <span class="date-chip" id="campaign-period">May 08 – Nov 04</span>
+              <span class="date-chip" id="campaign-period" aria-live="polite">May 08 – Nov 04</span>
             </div>
 
             <div class="chart" role="img" aria-label="Forecast funnel: 125 prospects, 25 leads, 10 customers">
