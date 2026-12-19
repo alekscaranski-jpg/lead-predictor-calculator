@@ -71,6 +71,39 @@ const translations = {
     savedSettingsInvalid: "Los ajustes guardados no eran válidos y se han restablecido.",
     storageUnavailable: "El almacenamiento del navegador no está disponible; no se guardarán los ajustes.",
   },
+  bg: {
+    language: "Език",
+    campaignSettings: "Настройки на кампанията",
+    currency: "Валута",
+    usd: "Щатски долар",
+    eur: "Евро",
+    gbp: "Британска лира",
+    cad: "Канадски долар",
+    campaignStart: "Начало на кампанията",
+    campaignEnd: "Край на кампанията",
+    totalRevenue: "Общ приход",
+    averageOrder: "Средна стойност на поръчката",
+    forecastOverview: "ОБЩ ПРЕГЛЕД НА ПРОГНОЗАТА",
+    funnelBreakdown: "Разбивка на фунията",
+    prospects: "Потенциални клиенти",
+    leads: "Лидове",
+    customers: "Клиенти",
+    conversionSettings: "НАСТРОЙКИ ЗА КОНВЕРСИЯ",
+    responseRates: "Проценти на отговор",
+    liveForecast: "Прогноза на живо",
+    leadResponseRate: "Процент на отговор от лидове",
+    prospectResponseRate: "Процент на отговор от потенциални клиенти",
+    leadHelp: "Каква част от контактите се превръщат в заинтересовани лидове?",
+    prospectHelp: "Каква част от потенциалните клиенти отговарят на съобщенията?",
+    formulaNote: "Броят на хората се закръгля нагоре, за да останете в рамките на целта.",
+    invalidForecast: "Въведете положителни суми и проценти на отговор между 1% и 100%.",
+    invalidDates: "Крайната дата трябва да е на или след началната дата.",
+    missingDates: "Изберете начална и крайна дата на кампанията.",
+    resetSettings: "Нулиране на настройките",
+    savedLocally: "Настройките се запазват в този браузър.",
+    savedSettingsInvalid: "Запазените настройки са невалидни и бяха нулирани.",
+    storageUnavailable: "Мястото за съхранение в браузъра не е достъпно; настройките няма да бъдат запазени.",
+  },
 };
 
 const form = document.querySelector("#campaign-form");
@@ -113,7 +146,11 @@ const stages = {
 };
 
 function getLocale() {
-  return languageInput.value === "es" ? "es-ES" : "en-US";
+  return {
+    en: "en-US",
+    es: "es-ES",
+    bg: "bg-BG",
+  }[languageInput.value];
 }
 
 function formatPeople(value) {

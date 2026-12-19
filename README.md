@@ -4,6 +4,8 @@ A lightweight lead-funnel calculator inspired by the supplied dashboard referenc
 
 **Live site:** [lead-predictor-calculator-604.netlify.app](https://lead-predictor-calculator-604.netlify.app)
 
+The interface is available in English, Spanish, and Bulgarian.
+
 ## Run locally
 
 Open `index.html` in a browser. The app uses plain HTML, CSS, and JavaScript with no build step or runtime dependencies.
