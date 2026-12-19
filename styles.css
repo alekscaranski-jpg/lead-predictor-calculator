@@ -293,6 +293,30 @@ select {
   font-size: 10px;
 }
 
+.panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-toggle {
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid rgba(177, 193, 214, .18);
+  border-radius: 7px;
+  background: rgba(146, 164, 187, .08);
+  color: #c1ccda;
+  cursor: pointer;
+  font-size: 9px;
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+  border-color: #aab9ca;
+  outline: 0;
+  background: rgba(146, 164, 187, .17);
+}
+
 .chart {
   display: flex;
   flex: 1;
@@ -791,5 +815,65 @@ select {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
+  }
+
+  body[data-theme="light"] {
+    --page: #eff3f8;
+    --sidebar: #fff;
+    --panel: #fff;
+    --field: #f5f7fa;
+    --field-border: #d3dce7;
+    --text: #21334b;
+    --muted: #62728a;
+    --faint: #718198;
+    --track: #c7d2df;
+    --border: rgba(37, 57, 82, .13);
+    background: var(--page);
+    color: var(--text);
+  }
+
+  body[data-theme="light"] .settings-card,
+  body[data-theme="light"] .panel {
+    background: #fff;
+    box-shadow: 0 12px 30px rgba(40, 61, 88, .08);
+  }
+
+  body[data-theme="light"] .brand,
+  body[data-theme="light"] .panel-heading h1,
+  body[data-theme="light"] .panel-heading h2,
+  body[data-theme="light"] .field-label,
+  body[data-theme="light"] .rate-heading,
+  body[data-theme="light"] .bar-label,
+  body[data-theme="light"] .bar-value {
+    color: #263a53;
+  }
+
+  body[data-theme="light"] .brand-light,
+  body[data-theme="light"] .rate-help,
+  body[data-theme="light"] .formula-note,
+  body[data-theme="light"] .settings-note {
+    color: #728198;
+  }
+
+  body[data-theme="light"] .select-wrap,
+  body[data-theme="light"] .input-wrap,
+  body[data-theme="light"] .reset-button {
+    background: var(--field);
+    color: #263a53;
+  }
+
+  body[data-theme="light"] .metric-card {
+    background: linear-gradient(145deg, #eaf0f6, #d6e0eb);
+  }
+
+  body[data-theme="light"] .metric-value {
+    color: #344a64;
+  }
+
+  body[data-theme="light"] .theme-toggle,
+  body[data-theme="light"] .date-chip {
+    border-color: rgba(37, 57, 82, .15);
+    background: #f5f7fa;
+    color: #536780;
   }
 }

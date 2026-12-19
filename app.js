@@ -36,6 +36,8 @@ const translations = {
     savedLocally: "Settings stay saved in this browser.",
     savedSettingsInvalid: "Saved settings were invalid and have been reset.",
     storageUnavailable: "Browser storage is unavailable; settings will not be saved.",
+    switchToLight: "Switch to light mode",
+    switchToDark: "Switch to dark mode",
   },
   es: {
     language: "Idioma",
@@ -69,6 +71,8 @@ const translations = {
     savedLocally: "Los ajustes se guardan en este navegador.",
     savedSettingsInvalid: "Los ajustes guardados no eran válidos y se han restablecido.",
     storageUnavailable: "El almacenamiento del navegador no está disponible; no se guardarán los ajustes.",
+    switchToLight: "Cambiar a modo claro",
+    switchToDark: "Cambiar a modo oscuro",
   },
 };
 
@@ -83,6 +87,7 @@ const averageOrderInput = document.querySelector("#average-order");
 const leadRateInput = document.querySelector("#lead-rate");
 const prospectRateInput = document.querySelector("#prospect-rate");
 const resetButton = document.querySelector("#reset-settings");
+const themeToggle = document.querySelector("#theme-toggle");
 const status = document.querySelector("#forecast-status");
 let persistenceMessage = "";
 const stages = {
@@ -168,6 +173,15 @@ function applyLanguage() {
     const text = translations[language][element.dataset.i18nAria];
     if (text) element.setAttribute("aria-label", text);
   });
+  updateThemeToggle();
+}
+
+function updateThemeToggle() {
+  const isLight = document.body.dataset.theme === "light";
+  themeToggle.setAttribute("aria-pressed", String(isLight));
+  themeToggle.textContent = translations[languageInput.value][
+    isLight ? "switchToDark" : "switchToLight"
+  ];
 }
 
 function updateCurrencySymbol() {
@@ -361,6 +375,10 @@ languageInput.addEventListener("change", () => {
 });
 currencyInput.addEventListener("change", updateCurrencySymbol);
 resetButton.addEventListener("click", resetSettings);
+themeToggle.addEventListener("click", () => {
+  document.body.dataset.theme = document.body.dataset.theme === "light" ? "dark" : "light";
+  updateThemeToggle();
+});
 
 persistenceMessage = restoreSettings();
 applyLanguage();
