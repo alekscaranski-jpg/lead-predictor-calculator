@@ -1,8 +1,12 @@
 import { calculateForecast, getChartTicks } from "./calculator.js";
+import { parseSavedSettings, serializeSettings } from "./settings.js";
+
+const STORAGE_KEY = "lead-predictor.settings.v1";
 
 const translations = {
   en: {
     language: "Language",
+    campaignSettings: "Campaign settings",
     currency: "Currency",
     usd: "US Dollar",
     eur: "Euro",
@@ -28,9 +32,14 @@ const translations = {
     invalidForecast: "Enter positive amounts and response rates between 1% and 100%.",
     invalidDates: "The campaign end date must be on or after the start date.",
     missingDates: "Choose both campaign dates.",
+    resetSettings: "Reset settings",
+    savedLocally: "Settings stay saved in this browser.",
+    savedSettingsInvalid: "Saved settings were invalid and have been reset.",
+    storageUnavailable: "Browser storage is unavailable; settings will not be saved.",
   },
   es: {
     language: "Idioma",
+    campaignSettings: "Ajustes de campaña",
     currency: "Moneda",
     usd: "Dólar estadounidense",
     eur: "Euro",
@@ -56,6 +65,10 @@ const translations = {
     invalidForecast: "Introduce importes positivos y tasas de respuesta entre 1% y 100%.",
     invalidDates: "La fecha de fin debe ser igual o posterior a la fecha de inicio.",
     missingDates: "Elige ambas fechas de la campaña.",
+    resetSettings: "Restablecer ajustes",
+    savedLocally: "Los ajustes se guardan en este navegador.",
+    savedSettingsInvalid: "Los ajustes guardados no eran válidos y se han restablecido.",
+    storageUnavailable: "El almacenamiento del navegador no está disponible; no se guardarán los ajustes.",
   },
 };
 
@@ -69,7 +82,9 @@ const revenueInput = document.querySelector("#revenue");
 const averageOrderInput = document.querySelector("#average-order");
 const leadRateInput = document.querySelector("#lead-rate");
 const prospectRateInput = document.querySelector("#prospect-rate");
+const resetButton = document.querySelector("#reset-settings");
 const status = document.querySelector("#forecast-status");
+let persistenceMessage = "";
 const stages = {
   prospects: {
     value: document.querySelector("#prospects-value"),
@@ -147,6 +162,11 @@ function applyLanguage() {
   document.querySelectorAll("[data-i18n]").forEach((element) => {
     const text = translations[language][element.dataset.i18n];
     if (text) element.textContent = text;
+  });
+
+  document.querySelectorAll("[data-i18n-aria]").forEach((element) => {
+    const text = translations[language][element.dataset.i18nAria];
+    if (text) element.setAttribute("aria-label", text);
   });
 }
 
@@ -236,27 +256,113 @@ function updateForecast() {
     "aria-label",
     `${formatPeople(forecast.prospects)} ${translations[languageInput.value].prospects}, ${formatPeople(forecast.leads)} ${translations[languageInput.value].leads}, ${formatPeople(forecast.customers)} ${translations[languageInput.value].customers}`,
   );
-  status.textContent = dateMessage;
+  status.textContent = dateMessage || persistenceMessage;
+  return true;
+}
+
+function isStorageError(error) {
+  return error instanceof DOMException
+    && ["QuotaExceededError", "SecurityError"].includes(error.name);
+}
+
+function restoreSettings() {
+  let raw;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch (error) {
+    if (!isStorageError(error)) throw error;
+    return translations[languageInput.value].storageUnavailable;
+  }
+
+  if (raw === null) return "";
+
+  try {
+    const settings = parseSavedSettings(raw);
+    if (!settings) {
+      localStorage.removeItem(STORAGE_KEY);
+      return translations[languageInput.value].savedSettingsInvalid;
+    }
+
+    languageInput.value = settings.language;
+    currencyInput.value = settings.currency;
+    startDateInput.value = settings.campaignStart;
+    endDateInput.value = settings.campaignEnd;
+    revenueInput.value = settings.revenue;
+    averageOrderInput.value = settings.averageOrder;
+    leadRateInput.value = settings.leadRate;
+    prospectRateInput.value = settings.prospectRate;
+    return "";
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    localStorage.removeItem(STORAGE_KEY);
+    return translations[languageInput.value].savedSettingsInvalid;
+  }
+}
+
+function persistSettings() {
+  try {
+    localStorage.setItem(STORAGE_KEY, serializeSettings({
+      language: languageInput.value,
+      currency: currencyInput.value,
+      campaignStart: startDateInput.value,
+      campaignEnd: endDateInput.value,
+      revenue: revenueInput.value,
+      averageOrder: averageOrderInput.value,
+      leadRate: leadRateInput.value,
+      prospectRate: prospectRateInput.value,
+    }));
+    persistenceMessage = "";
+  } catch (error) {
+    if (!isStorageError(error)) throw error;
+    persistenceMessage = translations[languageInput.value].storageUnavailable;
+    status.textContent = persistenceMessage;
+  }
+}
+
+function updateAndSave() {
+  if (updateForecast()) persistSettings();
+}
+
+function resetSettings() {
+  form.reset();
+  leadRateInput.value = "40";
+  prospectRateInput.value = "20";
+  persistenceMessage = "";
+
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (error) {
+    if (!isStorageError(error)) throw error;
+    persistenceMessage = translations[languageInput.value].storageUnavailable;
+  }
+
+  applyLanguage();
+  updateCurrencySymbol();
+  updateRangeTrack(leadRateInput);
+  updateRangeTrack(prospectRateInput);
+  updateAndSave();
 }
 
 form.addEventListener("submit", (event) => event.preventDefault());
-form.addEventListener("input", updateForecast);
-form.addEventListener("change", updateForecast);
+form.addEventListener("input", updateAndSave);
+form.addEventListener("change", updateAndSave);
 leadRateInput.addEventListener("input", () => {
   updateRangeTrack(leadRateInput);
-  updateForecast();
+  updateAndSave();
 });
 prospectRateInput.addEventListener("input", () => {
   updateRangeTrack(prospectRateInput);
-  updateForecast();
+  updateAndSave();
 });
 languageInput.addEventListener("change", () => {
   applyLanguage();
   updateCurrencySymbol();
-  updateForecast();
+  updateAndSave();
 });
 currencyInput.addEventListener("change", updateCurrencySymbol);
+resetButton.addEventListener("click", resetSettings);
 
+persistenceMessage = restoreSettings();
 applyLanguage();
 updateCurrencySymbol();
 updateRangeTrack(leadRateInput);

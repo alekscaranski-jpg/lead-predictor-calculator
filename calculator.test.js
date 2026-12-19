@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { calculateForecast, getChartTicks } from "./calculator.js";
+import { parseSavedSettings, serializeSettings } from "./settings.js";
 
 test("calculates the reference funnel counts", () => {
   assert.deepEqual(
@@ -69,4 +70,26 @@ test("rejects forecasts too large to represent safely", () => {
     }),
     RangeError,
   );
+});
+
+test("round-trips saved campaign settings and ignores invalid values", () => {
+  const settings = {
+    language: "es",
+    currency: "EUR",
+    campaignStart: "2026-05-08",
+    campaignEnd: "2026-11-04",
+    revenue: "10000",
+    averageOrder: "1000",
+    leadRate: "40",
+    prospectRate: "20",
+  };
+
+  assert.deepEqual(parseSavedSettings(serializeSettings(settings)), settings);
+  assert.equal(parseSavedSettings(null), null);
+  assert.equal(parseSavedSettings(JSON.stringify({ version: 2 })), null);
+  assert.equal(
+    parseSavedSettings(serializeSettings({ ...settings, campaignStart: "2026-02-30" })),
+    null,
+  );
+  assert.throws(() => parseSavedSettings("{"), SyntaxError);
 });

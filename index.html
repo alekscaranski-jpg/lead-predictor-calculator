@@ -14,7 +14,7 @@
   </head>
   <body>
     <main class="app-shell">
-      <aside class="sidebar" aria-label="Campaign settings">
+      <aside class="sidebar" aria-label="Campaign settings" data-i18n-aria="campaignSettings">
         <a class="brand" href="#" aria-label="Lead Predictor home">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">
@@ -79,6 +79,8 @@
               <input id="average-order" name="averageOrder" type="number" min="1" step="50" value="1000" inputmode="decimal">
             </span>
           </label>
+          <button class="reset-button" id="reset-settings" type="button" data-i18n="resetSettings">Reset settings</button>
+          <p class="settings-note" data-i18n="savedLocally">Settings stay saved in this browser.</p>
         </form>
       </aside>
 
