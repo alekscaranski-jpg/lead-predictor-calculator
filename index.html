@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#131d2b">
+    <meta name="description" content="Plan the leads and prospects needed to reach your revenue goal.">
+    <title>Lead Predictor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar" aria-label="Campaign settings">
+        <a class="brand" href="#" aria-label="Lead Predictor home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M5 5.5h14l-5.3 6.1v5.1l-3.4 1.8v-6.9L5 5.5Z" fill="currentColor"/>
+              <path d="m8 6.3 3.2 4.1" stroke="#1b2a3d" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>Lead<span class="brand-light">Predictor</span></span>
+        </a>
+
+        <form class="settings-card" id="campaign-form">
+          <label class="field">
+            <span class="field-label" data-i18n="language">Language</span>
+            <span class="select-wrap">
+              <span class="field-icon" aria-hidden="true">🌐</span>
+              <select id="language" name="language" aria-label="Language">
+                <option value="en">🇺🇸 English</option>
+                <option value="es">🇪🇸 Español</option>
+              </select>
+            </span>
+          </label>
+
+          <label class="field">
+            <span class="field-label" data-i18n="currency">Currency</span>
+            <span class="select-wrap">
+              <span class="field-icon currency-icon" aria-hidden="true">$</span>
+              <select id="currency" name="currency" aria-label="Currency">
+                <option value="USD">US Dollar</option>
+                <option value="EUR">Euro</option>
+                <option value="GBP">British Pound</option>
+                <option value="CAD">Canadian Dollar</option>
+              </select>
+            </span>
+          </label>
+
+          <label class="field">
+            <span class="field-label" data-i18n="campaignStart">Campaign Start</span>
+            <span class="input-wrap">
+              <input id="campaign-start" name="campaignStart" type="date" value="2026-05-08">
+            </span>
+          </label>
+
+          <label class="field">
+            <span class="field-label" data-i18n="campaignEnd">Campaign End</span>
+            <span class="input-wrap">
+              <input id="campaign-end" name="campaignEnd" type="date" value="2026-11-04">
+            </span>
+          </label>
+
+          <label class="field">
+            <span class="field-label" data-i18n="totalRevenue">Total Revenue</span>
+            <span class="input-wrap money-wrap">
+              <span class="field-icon currency-symbol" aria-hidden="true">$</span>
+              <input id="revenue" name="revenue" type="number" min="1" step="100" value="10000" inputmode="decimal">
+            </span>
+          </label>
+
+          <label class="field">
+            <span class="field-label" data-i18n="averageOrder">Avg. Order Value</span>
+            <span class="input-wrap money-wrap">
+              <span class="field-icon currency-symbol" aria-hidden="true">$</span>
+              <input id="average-order" name="averageOrder" type="number" min="1" step="50" value="1000" inputmode="decimal">
+            </span>
+          </label>
+        </form>
+      </aside>
+
+      <section class="dashboard" aria-label="Lead forecast dashboard">
+        <section class="overview-panel panel" aria-labelledby="funnel-title">
+          <div class="chart-area">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow" data-i18n="forecastOverview">FORECAST OVERVIEW</p>
+                <h1 id="funnel-title" data-i18n="funnelBreakdown">Funnel breakdown</h1>
+              </div>
+              <span class="date-chip" id="campaign-period">May 08 – Nov 04</span>
+            </div>
+
+            <div class="chart" role="img" aria-label="Forecast funnel: 125 prospects, 25 leads, 10 customers">
+              <div class="chart-grid" aria-hidden="true">
+                <span>0</span><span>25</span><span>50</span><span>75</span><span>100</span><span>125</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label" data-i18n="prospects">Prospects</span>
+                <div class="bar-track"><div class="bar-fill prospects-bar" style="--bar-width: 100%"></div></div>
+                <span class="bar-value" id="chart-prospects">125</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label" data-i18n="leads">Leads</span>
+                <div class="bar-track"><div class="bar-fill leads-bar" style="--bar-width: 20%"></div></div>
+                <span class="bar-value" id="chart-leads">25</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label" data-i18n="customers">Customers</span>
+                <div class="bar-track"><div class="bar-fill customers-bar" style="--bar-width: 8%"></div></div>
+                <span class="bar-value" id="chart-customers">10</span>
+              </div>
+              <div class="chart-axis" aria-hidden="true">
+                <span>0</span><span>25</span><span>50</span><span>75</span><span>100</span><span>125</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="metrics" aria-label="Forecast totals">
+            <article class="metric-card">
+              <div class="metric-top">
+                <span class="metric-icon prospects-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M4 5h16v3h-2v8h2v3H4v-3h2V8H4V5Zm5 3v8h6V8H9Z"/></svg>
+                </span>
+                <h2 data-i18n="prospects">Prospects</h2>
+                <span class="metric-percent" id="prospects-percent">100%</span>
+              </div>
+              <p class="metric-value" id="prospects-value">125</p>
+              <div class="progress-track"><span class="progress-fill prospects-progress" style="--progress: 100%"></span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top">
+                <span class="metric-icon leads-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8v-1a7 7 0 0 1 14 0v1H5Z"/></svg>
+                </span>
+                <h2 data-i18n="leads">Leads</h2>
+                <span class="metric-percent" id="leads-percent">20%</span>
+              </div>
+              <p class="metric-value" id="leads-value">25</p>
+              <div class="progress-track"><span class="progress-fill leads-progress" style="--progress: 20%"></span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top">
+                <span class="metric-icon customers-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M4 5h16v4l-3 2 3 2v6H4v-6l3-2-3-2V5Zm6 4a2 2 0 1 0 4 0 2 2 0 0 0-4 0Zm-1 8h6v-2a3 3 0 0 0-6 0v2Z"/></svg>
+                </span>
+                <h2 data-i18n="customers">Customers</h2>
+                <span class="metric-percent" id="customers-percent">8%</span>
+              </div>
+              <p class="metric-value" id="customers-value">10</p>
+              <div class="progress-track"><span class="progress-fill customers-progress" style="--progress: 8%"></span></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="rates-panel panel" aria-labelledby="rates-title">
+          <div class="panel-heading rates-heading">
+            <div>
+              <p class="eyebrow" data-i18n="conversionSettings">CONVERSION SETTINGS</p>
+              <h2 id="rates-title" data-i18n="responseRates">Response rates</h2>
+            </div>
+            <span class="live-indicator"><span></span><span data-i18n="liveForecast">Live forecast</span></span>
+          </div>
+          <label class="rate-control" for="lead-rate">
+            <span class="rate-heading">
+              <span data-i18n="leadResponseRate">Lead Response Rate</span>
+              <output id="lead-rate-output" for="lead-rate">40.00%</output>
+            </span>
+            <input id="lead-rate" name="leadRate" type="range" min="1" max="100" value="40" style="--range-progress: 39.4%">
+            <span class="rate-help" data-i18n="leadHelp">How many contacts become interested leads?</span>
+          </label>
+          <label class="rate-control" for="prospect-rate">
+            <span class="rate-heading">
+              <span data-i18n="prospectResponseRate">Prospect Response Rate</span>
+              <output id="prospect-rate-output" for="prospect-rate">20.00%</output>
+            </span>
+            <input id="prospect-rate" name="prospectRate" type="range" min="1" max="100" value="20" style="--range-progress: 19.2%">
+            <span class="rate-help" data-i18n="prospectHelp">How many prospects respond to outreach?</span>
+          </label>
+          <p class="formula-note" data-i18n="formulaNote">Estimates round up to whole people so your goal stays within reach.</p>
+        </section>
+      </section>
+    </main>
+    <div class="toast" id="forecast-status" role="status" aria-live="polite"></div>
+  </body>
+</html>
