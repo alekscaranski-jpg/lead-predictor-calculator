@@ -1,4 +1,5 @@
 import { calculateForecast, getChartTicks } from "./calculator.js";
+import { formatPercent } from "./formatting.js";
 import { parseSavedSettings, serializeSettings } from "./settings.js";
 
 const STORAGE_KEY = "lead-predictor.settings.v1";
@@ -82,6 +83,8 @@ const revenueInput = document.querySelector("#revenue");
 const averageOrderInput = document.querySelector("#average-order");
 const leadRateInput = document.querySelector("#lead-rate");
 const prospectRateInput = document.querySelector("#prospect-rate");
+const leadRateOutput = document.querySelector("#lead-rate-output");
+const prospectRateOutput = document.querySelector("#prospect-rate-output");
 const resetButton = document.querySelector("#reset-settings");
 const status = document.querySelector("#forecast-status");
 let persistenceMessage = "";
@@ -115,14 +118,6 @@ function getLocale() {
 
 function formatPeople(value) {
   return new Intl.NumberFormat(getLocale()).format(value);
-}
-
-function formatPercent(value, fractionDigits = 0) {
-  return new Intl.NumberFormat(getLocale(), {
-    style: "percent",
-    minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits,
-  }).format(value / 100);
 }
 
 function getDate(dateValue) {
@@ -215,6 +210,8 @@ function updateChartAxis(maximum) {
 function updateForecast() {
   const inputs = [revenueInput, averageOrderInput, leadRateInput, prospectRateInput];
   inputs.forEach((input) => input.removeAttribute("aria-invalid"));
+  leadRateOutput.textContent = formatPercent(Number(leadRateInput.value), getLocale(), 2);
+  prospectRateOutput.textContent = formatPercent(Number(prospectRateInput.value), getLocale(), 2);
   const dateMessage = updateCampaignPeriod();
   let forecast;
 
@@ -246,7 +243,7 @@ function updateForecast() {
     const percent = forecast[`${name}Percent`];
     stage.value.textContent = formatPeople(count);
     stage.chart.textContent = formatPeople(count);
-    stage.percent.textContent = formatPercent(percent);
+    stage.percent.textContent = formatPercent(percent, getLocale());
     stage.bar.style.setProperty("--bar-width", `${percent}%`);
     stage.progress.style.setProperty("--progress", `${percent}%`);
   });
