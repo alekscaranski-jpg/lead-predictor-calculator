@@ -186,6 +186,11 @@ select {
   padding-right: 9px;
 }
 
+.input-wrap input[aria-invalid="true"] {
+  outline: 1px solid #e7a1a1;
+  outline-offset: -3px;
+}
+
 .money-wrap input {
   padding-left: 29px;
 }

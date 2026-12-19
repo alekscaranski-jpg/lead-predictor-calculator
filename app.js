@@ -1,6 +1,70 @@
 import { calculateForecast } from "./calculator.js";
 
+const translations = {
+  en: {
+    language: "Language",
+    currency: "Currency",
+    usd: "US Dollar",
+    eur: "Euro",
+    gbp: "British Pound",
+    cad: "Canadian Dollar",
+    campaignStart: "Campaign Start",
+    campaignEnd: "Campaign End",
+    totalRevenue: "Total Revenue",
+    averageOrder: "Avg. Order Value",
+    forecastOverview: "FORECAST OVERVIEW",
+    funnelBreakdown: "Funnel breakdown",
+    prospects: "Prospects",
+    leads: "Leads",
+    customers: "Customers",
+    conversionSettings: "CONVERSION SETTINGS",
+    responseRates: "Response rates",
+    liveForecast: "Live forecast",
+    leadResponseRate: "Lead Response Rate",
+    prospectResponseRate: "Prospect Response Rate",
+    leadHelp: "How many contacts become interested leads?",
+    prospectHelp: "How many prospects respond to outreach?",
+    formulaNote: "Estimates round up to whole people so your goal stays within reach.",
+    invalidForecast: "Enter positive amounts and response rates between 1% and 100%.",
+    invalidDates: "The campaign end date must be on or after the start date.",
+    missingDates: "Choose both campaign dates.",
+  },
+  es: {
+    language: "Idioma",
+    currency: "Moneda",
+    usd: "Dólar estadounidense",
+    eur: "Euro",
+    gbp: "Libra esterlina",
+    cad: "Dólar canadiense",
+    campaignStart: "Inicio de campaña",
+    campaignEnd: "Fin de campaña",
+    totalRevenue: "Ingresos totales",
+    averageOrder: "Valor medio del pedido",
+    forecastOverview: "RESUMEN DE PREVISIÓN",
+    funnelBreakdown: "Desglose del embudo",
+    prospects: "Prospectos",
+    leads: "Leads",
+    customers: "Clientes",
+    conversionSettings: "AJUSTES DE CONVERSIÓN",
+    responseRates: "Tasas de respuesta",
+    liveForecast: "Previsión en vivo",
+    leadResponseRate: "Tasa de respuesta de leads",
+    prospectResponseRate: "Tasa de respuesta de prospectos",
+    leadHelp: "¿Cuántos contactos se convierten en leads interesados?",
+    prospectHelp: "¿Cuántos prospectos responden al contacto?",
+    formulaNote: "Las estimaciones se redondean hacia arriba para alcanzar tu objetivo.",
+    invalidForecast: "Introduce importes positivos y tasas de respuesta entre 1% y 100%.",
+    invalidDates: "La fecha de fin debe ser igual o posterior a la fecha de inicio.",
+    missingDates: "Elige ambas fechas de la campaña.",
+  },
+};
+
 const form = document.querySelector("#campaign-form");
+const languageInput = document.querySelector("#language");
+const currencyInput = document.querySelector("#currency");
+const startDateInput = document.querySelector("#campaign-start");
+const endDateInput = document.querySelector("#campaign-end");
+const campaignPeriod = document.querySelector("#campaign-period");
 const revenueInput = document.querySelector("#revenue");
 const averageOrderInput = document.querySelector("#average-order");
 const leadRateInput = document.querySelector("#lead-rate");
@@ -30,8 +94,72 @@ const stages = {
   },
 };
 
+function getLocale() {
+  return languageInput.value === "es" ? "es-ES" : "en-US";
+}
+
 function formatPeople(value) {
-  return new Intl.NumberFormat().format(value);
+  return new Intl.NumberFormat(getLocale()).format(value);
+}
+
+function formatPercent(value, fractionDigits = 0) {
+  return new Intl.NumberFormat(getLocale(), {
+    style: "percent",
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(value / 100);
+}
+
+function getDate(dateValue) {
+  const [year, month, day] = dateValue.split("-").map(Number);
+  return new Date(year, month - 1, day, 12);
+}
+
+function updateCampaignPeriod() {
+  startDateInput.removeAttribute("aria-invalid");
+  endDateInput.removeAttribute("aria-invalid");
+
+  if (!startDateInput.value || !endDateInput.value) {
+    campaignPeriod.textContent = translations[languageInput.value].missingDates;
+    if (!startDateInput.value) startDateInput.setAttribute("aria-invalid", "true");
+    if (!endDateInput.value) endDateInput.setAttribute("aria-invalid", "true");
+    return translations[languageInput.value].missingDates;
+  }
+
+  if (endDateInput.value < startDateInput.value) {
+    endDateInput.setAttribute("aria-invalid", "true");
+    campaignPeriod.textContent = "—";
+    return translations[languageInput.value].invalidDates;
+  }
+
+  const dateFormatter = new Intl.DateTimeFormat(getLocale(), {
+    month: "short",
+    day: "2-digit",
+  });
+  campaignPeriod.textContent = `${dateFormatter.format(getDate(startDateInput.value))} – ${dateFormatter.format(getDate(endDateInput.value))}`;
+  return "";
+}
+
+function applyLanguage() {
+  const language = languageInput.value;
+  document.documentElement.lang = language;
+
+  document.querySelectorAll("[data-i18n]").forEach((element) => {
+    const text = translations[language][element.dataset.i18n];
+    if (text) element.textContent = text;
+  });
+}
+
+function updateCurrencySymbol() {
+  const formatter = new Intl.NumberFormat(getLocale(), {
+    style: "currency",
+    currency: currencyInput.value,
+    currencyDisplay: "narrowSymbol",
+  });
+  const symbol = formatter.formatToParts(0).find((part) => part.type === "currency").value;
+  document.querySelectorAll(".currency-symbol, .currency-icon").forEach((element) => {
+    element.textContent = symbol;
+  });
 }
 
 function setInvalidForecast(message) {
@@ -55,31 +183,19 @@ function updateRangeTrack(input) {
 function updateForecast() {
   const inputs = [revenueInput, averageOrderInput, leadRateInput, prospectRateInput];
   inputs.forEach((input) => input.removeAttribute("aria-invalid"));
+  const dateMessage = updateCampaignPeriod();
+  let forecast;
 
   try {
-    const forecast = calculateForecast({
+    forecast = calculateForecast({
       revenueGoal: Number(revenueInput.value),
       averageOrderValue: Number(averageOrderInput.value),
       leadResponseRate: Number(leadRateInput.value),
       prospectResponseRate: Number(prospectRateInput.value),
     });
-
-    Object.entries(stages).forEach(([name, stage]) => {
-      const count = forecast[name];
-      const percent = forecast[`${name}Percent`];
-      stage.value.textContent = formatPeople(count);
-      stage.chart.textContent = formatPeople(count);
-      stage.percent.textContent = `${Math.round(percent)}%`;
-      stage.bar.style.setProperty("--bar-width", `${percent}%`);
-      stage.progress.style.setProperty("--progress", `${percent}%`);
-    });
-
-    document.querySelector(".chart").setAttribute(
-      "aria-label",
-      `Forecast funnel: ${forecast.prospects} prospects, ${forecast.leads} leads, ${forecast.customers} customers`,
-    );
-    status.textContent = "";
   } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+
     const invalidInput = inputs.find((input) => {
       const value = Number(input.value);
       return input.value === "" || !Number.isFinite(value) || value <= 0;
@@ -89,8 +205,25 @@ function updateForecast() {
       invalidInput.setAttribute("aria-invalid", "true");
     }
 
-    setInvalidForecast(error.message);
+    setInvalidForecast(translations[languageInput.value].invalidForecast);
+    return;
   }
+
+  Object.entries(stages).forEach(([name, stage]) => {
+    const count = forecast[name];
+    const percent = forecast[`${name}Percent`];
+    stage.value.textContent = formatPeople(count);
+    stage.chart.textContent = formatPeople(count);
+    stage.percent.textContent = formatPercent(percent);
+    stage.bar.style.setProperty("--bar-width", `${percent}%`);
+    stage.progress.style.setProperty("--progress", `${percent}%`);
+  });
+
+  document.querySelector(".chart").setAttribute(
+    "aria-label",
+    `${formatPeople(forecast.prospects)} ${translations[languageInput.value].prospects}, ${formatPeople(forecast.leads)} ${translations[languageInput.value].leads}, ${formatPeople(forecast.customers)} ${translations[languageInput.value].customers}`,
+  );
+  status.textContent = dateMessage;
 }
 
 form.addEventListener("submit", (event) => event.preventDefault());
@@ -104,5 +237,15 @@ prospectRateInput.addEventListener("input", () => {
   updateRangeTrack(prospectRateInput);
   updateForecast();
 });
+languageInput.addEventListener("change", () => {
+  applyLanguage();
+  updateCurrencySymbol();
+  updateForecast();
+});
+currencyInput.addEventListener("change", updateCurrencySymbol);
 
+applyLanguage();
+updateCurrencySymbol();
+updateRangeTrack(leadRateInput);
+updateRangeTrack(prospectRateInput);
 updateForecast();
