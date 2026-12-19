@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { calculateForecast, getChartTicks } from "./calculator.js";
+import { formatPercent } from "./formatting.js";
 import { parseSavedSettings, serializeSettings } from "./settings.js";
 
 test("calculates the reference funnel counts", () => {
@@ -92,4 +93,9 @@ test("round-trips saved campaign settings and ignores invalid values", () => {
     null,
   );
   assert.throws(() => parseSavedSettings("{"), SyntaxError);
+});
+
+test("formats live rates using the selected locale and precision", () => {
+  assert.equal(formatPercent(40, "en-US", 2), "40.00%");
+  assert.equal(formatPercent(20, "es-ES", 2), "20,00 %");
 });
