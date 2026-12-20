@@ -112,6 +112,8 @@ test("round-trips saved campaign settings and ignores invalid values", () => {
     parseSavedSettings(serializeSettings({ ...settings, language: "bg" })).language,
     "bg",
   );
+  assert.equal(parseSavedSettings(serializeSettings({ ...settings, language: "fr" })).language, "fr");
+  assert.equal(parseSavedSettings(serializeSettings({ ...settings, language: "de" })).language, "de");
   assert.equal(parseSavedSettings(null), null);
   assert.equal(parseSavedSettings(JSON.stringify({ version: 2 })), null);
   assert.equal(
@@ -125,4 +127,6 @@ test("formats live rates using the selected locale and precision", () => {
   assert.equal(formatPercent(40, "en-US", 2), "40.00%");
   assert.equal(formatPercent(20, "es-ES", 2), "20,00 %");
   assert.equal(formatPercent(40, "bg-BG", 2), "40,00%");
+  assert.equal(formatPercent(40, "fr-FR", 2), "40,00 %");
+  assert.equal(formatPercent(40, "de-DE", 2), "40,00 %");
 });

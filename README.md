@@ -4,7 +4,7 @@ A lightweight lead-funnel calculator inspired by the supplied dashboard referenc
 
 **Live site:** [tsaryanski-lead-predictor-calculator.netlify.app](https://tsaryanski-lead-predictor-calculator.netlify.app)
 
-The interface is available in English, Spanish, and Bulgarian.
+The interface is available in English, Spanish, Bulgarian, French, and German.
 
 ## Run locally
 
