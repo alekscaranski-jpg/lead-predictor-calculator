@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { calculateForecast, getChartTicks } from "./calculator.js";
+import { calculateForecast, calculateMonthlyForecast, getChartTicks } from "./calculator.js";
 import { formatPercent } from "./formatting.js";
 import { parseSavedSettings, serializeSettings } from "./settings.js";
 
@@ -59,6 +59,28 @@ test("scales chart ticks to the current forecast size", () => {
   assert.deepEqual(getChartTicks(125), [0, 25, 50, 75, 100, 125]);
   assert.deepEqual(getChartTicks(3), [0, 1, 2, 3]);
   assert.throws(() => getChartTicks(0), RangeError);
+});
+
+test("distributes forecast totals across campaign months", () => {
+  const monthly = calculateMonthlyForecast({
+    prospects: 125,
+    leads: 25,
+    customers: 10,
+  }, 6);
+
+  assert.deepEqual(monthly[2], {
+    month: 3,
+    prospects: 63,
+    leads: 13,
+    customers: 5,
+  });
+  assert.deepEqual(monthly[5], {
+    month: 6,
+    prospects: 125,
+    leads: 25,
+    customers: 10,
+  });
+  assert.throws(() => calculateMonthlyForecast({ prospects: 1, leads: 1, customers: 1 }, 0), RangeError);
 });
 
 test("rejects forecasts too large to represent safely", () => {

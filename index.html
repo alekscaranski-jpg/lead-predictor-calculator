@@ -96,28 +96,11 @@
               <span class="date-chip" id="campaign-period" aria-live="polite">May 08 – Nov 04</span>
             </div>
 
-            <div class="chart" role="img" aria-label="Forecast funnel: 125 prospects, 25 leads, 10 customers">
-              <div class="chart-grid" aria-hidden="true">
-                <span>0</span><span>25</span><span>50</span><span>75</span><span>100</span><span>125</span>
-              </div>
-              <div class="bar-row">
-                <span class="bar-label" data-i18n="prospects">Prospects</span>
-                <div class="bar-track"><div class="bar-fill prospects-bar" style="--bar-width: 100%"></div></div>
-                <span class="bar-value" id="chart-prospects">125</span>
-              </div>
-              <div class="bar-row">
-                <span class="bar-label" data-i18n="leads">Leads</span>
-                <div class="bar-track"><div class="bar-fill leads-bar" style="--bar-width: 20%"></div></div>
-                <span class="bar-value" id="chart-leads">25</span>
-              </div>
-              <div class="bar-row">
-                <span class="bar-label" data-i18n="customers">Customers</span>
-                <div class="bar-track"><div class="bar-fill customers-bar" style="--bar-width: 8%"></div></div>
-                <span class="bar-value" id="chart-customers">10</span>
-              </div>
-              <div class="chart-axis" aria-hidden="true">
-                <span>0</span><span>25</span><span>50</span><span>75</span><span>100</span><span>125</span>
-              </div>
+            <div class="chart" id="forecast-chart" role="group" aria-label="Monthly forecast">
+              <span class="month-axis-label" data-i18n="monthAxis" aria-hidden="true">Month #</span>
+              <div class="chart-months" id="chart-months"></div>
+              <span class="chart-axis-spacer" aria-hidden="true"></span>
+              <div class="chart-axis" id="chart-axis" aria-hidden="true"></div>
             </div>
           </div>
 

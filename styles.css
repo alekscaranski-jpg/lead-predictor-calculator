@@ -294,29 +294,58 @@ select {
 }
 
 .chart {
-  display: flex;
+  display: grid;
   flex: 1;
-  flex-direction: column;
-  justify-content: center;
-  gap: 15px;
+  grid-template-columns: 15px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: 8px;
   padding: 28px 0 13px;
 }
 
-.chart-grid,
-.chart-axis {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  margin-left: 75px;
+.month-axis-label {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: #8492a6;
   font-size: 9px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
 }
 
-.chart-grid {
-  display: none;
+.chart-months {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 4px;
+  min-height: 0;
+}
+
+.month-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  min-height: 22px;
+  cursor: help;
+}
+
+.month-row:focus-visible {
+  border-radius: 3px;
+  outline: 1px solid #c1ccda;
 }
 
 .chart-axis {
-  margin-top: -6px;
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  margin-top: 5px;
+  color: #8492a6;
+  font-size: 8px;
   text-align: center;
 }
 
@@ -328,20 +357,21 @@ select {
   text-align: right;
 }
 
-.bar-row {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) 33px;
-  align-items: center;
-  gap: 10px;
+.chart-axis-spacer {
+  grid-column: 1;
+  grid-row: 2;
 }
 
 .bar-label {
   color: #b7c3d2;
   font-size: 10px;
+  text-align: right;
 }
 
-.bar-track {
-  height: 26px;
+.month-track {
+  position: relative;
+  display: block;
+  height: 22px;
   overflow: hidden;
   border-left: 1px solid rgba(204, 216, 231, .16);
   background: repeating-linear-gradient(
@@ -353,12 +383,19 @@ select {
   );
 }
 
-.bar-fill {
+.month-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
   width: var(--bar-width);
   height: 100%;
   border-right: 1px solid rgba(245, 248, 252, .32);
-  background: linear-gradient(90deg, #bbc7d5, #71839a);
   transition: width .45s cubic-bezier(.2, .8, .2, 1);
+}
+
+.prospects-bar {
+  background: linear-gradient(90deg, #bbc7d5, #71839a);
 }
 
 .leads-bar {
@@ -369,11 +406,31 @@ select {
   background: linear-gradient(90deg, #e0e7ef, #9caabd);
 }
 
-.bar-value {
-  color: #d8e0e9;
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+.month-row::after {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  z-index: 3;
+  padding: 5px 7px;
+  border: 1px solid rgba(31, 45, 63, .2);
+  border-radius: 3px;
+  background: #e5e9ef;
+  color: #182436;
+  content: attr(data-tooltip);
+  font-size: 9px;
+  line-height: 1.25;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity .12s;
+  visibility: hidden;
+  white-space: pre-line;
+}
+
+.month-row:hover::after,
+.month-row:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
 }
 
 .metrics {
@@ -700,7 +757,6 @@ select {
   }
 
   .chart {
-    gap: 13px;
     min-height: 220px;
     padding: 23px 0 10px;
   }
@@ -748,21 +804,29 @@ select {
   }
 
   .chart {
-    gap: 12px;
+    grid-template-columns: 13px minmax(0, 1fr);
+    column-gap: 6px;
   }
 
-  .bar-row {
-    grid-template-columns: 57px minmax(0, 1fr) 27px;
-    gap: 7px;
+  .month-row {
+    grid-template-columns: 21px minmax(0, 1fr);
+    gap: 6px;
+    min-height: 20px;
   }
 
-  .bar-label,
-  .bar-value {
+  .month-track {
+    height: 20px;
+  }
+
+  .bar-label {
     font-size: 9px;
   }
 
   .chart-axis {
-    margin-left: 64px;
+    font-size: 7px;
+  }
+
+  .month-axis-label {
     font-size: 8px;
   }
 
