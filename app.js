@@ -1,4 +1,4 @@
-import { calculateForecast, getChartTicks } from "./calculator.js";
+import { calculateForecast, calculateMonthlyForecast, getChartTicks } from "./calculator.js";
 import { formatPercent } from "./formatting.js";
 import { parseSavedSettings, serializeSettings } from "./settings.js";
 
@@ -22,6 +22,9 @@ const translations = {
     prospects: "Prospects",
     leads: "Leads",
     customers: "Customers",
+    month: "Month",
+    monthAxis: "Month #",
+    peopleUnit: "people",
     conversionSettings: "CONVERSION SETTINGS",
     responseRates: "Response rates",
     liveForecast: "Live forecast",
@@ -55,6 +58,9 @@ const translations = {
     prospects: "Prospectos",
     leads: "Leads",
     customers: "Clientes",
+    month: "Mes",
+    monthAxis: "Mes #",
+    peopleUnit: "personas",
     conversionSettings: "AJUSTES DE CONVERSIÓN",
     responseRates: "Tasas de respuesta",
     liveForecast: "Previsión en vivo",
@@ -88,6 +94,9 @@ const translations = {
     prospects: "Потенциални клиенти",
     leads: "Лидове",
     customers: "Клиенти",
+    month: "Месец",
+    monthAxis: "Месец №",
+    peopleUnit: "души",
     conversionSettings: "НАСТРОЙКИ ЗА КОНВЕРСИЯ",
     responseRates: "Проценти на отговор",
     liveForecast: "Прогноза на живо",
@@ -112,6 +121,9 @@ const currencyInput = document.querySelector("#currency");
 const startDateInput = document.querySelector("#campaign-start");
 const endDateInput = document.querySelector("#campaign-end");
 const campaignPeriod = document.querySelector("#campaign-period");
+const chart = document.querySelector("#forecast-chart");
+const chartMonths = document.querySelector("#chart-months");
+const chartAxis = document.querySelector("#chart-axis");
 const revenueInput = document.querySelector("#revenue");
 const averageOrderInput = document.querySelector("#average-order");
 const leadRateInput = document.querySelector("#lead-rate");
@@ -124,23 +136,17 @@ let persistenceMessage = "";
 const stages = {
   prospects: {
     value: document.querySelector("#prospects-value"),
-    chart: document.querySelector("#chart-prospects"),
     percent: document.querySelector("#prospects-percent"),
-    bar: document.querySelector(".prospects-bar"),
     progress: document.querySelector(".prospects-progress"),
   },
   leads: {
     value: document.querySelector("#leads-value"),
-    chart: document.querySelector("#chart-leads"),
     percent: document.querySelector("#leads-percent"),
-    bar: document.querySelector(".leads-bar"),
     progress: document.querySelector(".leads-progress"),
   },
   customers: {
     value: document.querySelector("#customers-value"),
-    chart: document.querySelector("#chart-customers"),
     percent: document.querySelector("#customers-percent"),
-    bar: document.querySelector(".customers-bar"),
     progress: document.querySelector(".customers-progress"),
   },
 };
@@ -217,12 +223,12 @@ function updateCurrencySymbol() {
 function setInvalidForecast(message) {
   Object.values(stages).forEach((stage) => {
     stage.value.textContent = "—";
-    stage.chart.textContent = "—";
     stage.percent.textContent = "—";
-    stage.bar.style.setProperty("--bar-width", "0%");
     stage.progress.style.setProperty("--progress", "0%");
   });
-  document.querySelector(".chart").setAttribute("aria-label", message);
+  chartMonths.replaceChildren();
+  chartAxis.replaceChildren();
+  chart.setAttribute("aria-label", message);
   status.textContent = message;
 }
 
@@ -232,16 +238,78 @@ function updateRangeTrack(input) {
   input.style.setProperty("--range-progress", `${progress}%`);
 }
 
-function updateChartAxis(maximum) {
-  const ticks = getChartTicks(maximum);
-  document.querySelectorAll(".chart-axis, .chart-grid").forEach((axis) => {
-    axis.replaceChildren(...ticks.map((value) => {
-      const tick = document.createElement("span");
-      tick.textContent = formatPeople(value);
-      return tick;
-    }));
-    axis.style.gridTemplateColumns = `repeat(${ticks.length}, minmax(0, 1fr))`;
+function getCampaignMonthCount() {
+  if (
+    !startDateInput.value
+    || !endDateInput.value
+    || endDateInput.value < startDateInput.value
+  ) {
+    return 1;
+  }
+
+  const start = getDate(startDateInput.value);
+  const end = getDate(endDateInput.value);
+  let monthCount = 1;
+
+  while (true) {
+    const milestone = new Date(start.getFullYear(), start.getMonth() + monthCount, 1, 12);
+    const lastDay = new Date(milestone.getFullYear(), milestone.getMonth() + 1, 0).getDate();
+    milestone.setDate(Math.min(start.getDate(), lastDay));
+    if (milestone > end) return monthCount;
+    monthCount += 1;
+  }
+}
+
+function updateMonthlyChart(forecast) {
+  const language = translations[languageInput.value];
+  const monthlyForecast = calculateMonthlyForecast(forecast, getCampaignMonthCount());
+  const rows = [];
+  const descriptions = [];
+
+  monthlyForecast.forEach((month) => {
+    const description = [
+      `${language.month} #${month.month}`,
+      `${language.prospects}: ${formatPeople(month.prospects)}`,
+      `${language.leads}: ${formatPeople(month.leads)}`,
+      `${language.customers}: ${formatPeople(month.customers)}`,
+    ].join("\n");
+    descriptions.push(description.replace(/\n/g, ", "));
+
+    const row = document.createElement("div");
+    row.className = "month-row";
+    row.setAttribute("role", "img");
+    row.setAttribute("aria-label", descriptions[descriptions.length - 1]);
+    row.setAttribute("data-tooltip", description);
+    row.title = description.replace(/\n/g, " | ");
+    row.tabIndex = 0;
+
+    const label = document.createElement("span");
+    label.className = "bar-label";
+    label.textContent = String(month.month);
+    label.setAttribute("aria-hidden", "true");
+
+    const track = document.createElement("span");
+    track.className = "month-track";
+    ["prospects", "leads", "customers"].forEach((stage) => {
+      const bar = document.createElement("span");
+      bar.className = `month-bar ${stage}-bar`;
+      bar.style.setProperty("--bar-width", `${(month[stage] / forecast.prospects) * 100}%`);
+      track.append(bar);
+    });
+
+    row.append(label, track);
+    rows.push(row);
   });
+  chartMonths.replaceChildren(...rows);
+  chart.setAttribute("aria-label", descriptions.join("; "));
+
+  const ticks = getChartTicks(forecast.prospects);
+  chartAxis.replaceChildren(...ticks.map((value) => {
+    const tick = document.createElement("span");
+    tick.textContent = `${formatPeople(value)} ${language.peopleUnit}`;
+    return tick;
+  }));
+  chartAxis.style.gridTemplateColumns = `repeat(${ticks.length}, minmax(0, 1fr))`;
 }
 
 function updateForecast() {
@@ -279,17 +347,11 @@ function updateForecast() {
     const count = forecast[name];
     const percent = forecast[`${name}Percent`];
     stage.value.textContent = formatPeople(count);
-    stage.chart.textContent = formatPeople(count);
     stage.percent.textContent = formatPercent(percent, getLocale());
-    stage.bar.style.setProperty("--bar-width", `${percent}%`);
     stage.progress.style.setProperty("--progress", `${percent}%`);
   });
 
-  updateChartAxis(forecast.prospects);
-  document.querySelector(".chart").setAttribute(
-    "aria-label",
-    `${formatPeople(forecast.prospects)} ${translations[languageInput.value].prospects}, ${formatPeople(forecast.leads)} ${translations[languageInput.value].leads}, ${formatPeople(forecast.customers)} ${translations[languageInput.value].customers}`,
-  );
+  updateMonthlyChart(forecast);
   status.textContent = dateMessage || persistenceMessage;
   return true;
 }

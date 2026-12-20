@@ -2,7 +2,7 @@
 
 A lightweight lead-funnel calculator inspired by the supplied dashboard reference. Enter a revenue goal, average order value, and response rates to estimate the prospects and leads needed to reach the goal.
 
-**Live site:** [lead-predictor-calculator-604.netlify.app](https://lead-predictor-calculator-604.netlify.app)
+**Live site:** [tsaryanski-lead-predictor-calculator.netlify.app](https://tsaryanski-lead-predictor-calculator.netlify.app)
 
 The interface is available in English, Spanish, and Bulgarian.
 

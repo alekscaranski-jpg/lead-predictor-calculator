@@ -29,6 +29,29 @@ export function getChartTicks(maximum) {
   );
 }
 
+export function calculateMonthlyForecast(forecast, monthCount) {
+  if (!Number.isSafeInteger(monthCount) || monthCount < 1) {
+    throw new RangeError("The campaign month count must be a positive safe integer.");
+  }
+
+  const stages = ["prospects", "leads", "customers"];
+  stages.forEach((stage) => {
+    if (!Number.isSafeInteger(forecast?.[stage]) || forecast[stage] < 1) {
+      throw new RangeError(`The ${stage} forecast must be a positive safe integer.`);
+    }
+  });
+
+  return Array.from({ length: monthCount }, (_, index) => {
+    const progress = (index + 1) / monthCount;
+    return {
+      month: index + 1,
+      prospects: Math.ceil(forecast.prospects * progress),
+      leads: Math.ceil(forecast.leads * progress),
+      customers: Math.ceil(forecast.customers * progress),
+    };
+  });
+}
+
 export function calculateForecast({
   revenueGoal,
   averageOrderValue,
